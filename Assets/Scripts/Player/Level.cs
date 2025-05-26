@@ -105,8 +105,12 @@ public class Level : MonoBehaviour
             string BestTimeInSeconds = PlayerPrefs.GetString(MoneyPref, "No record yet");
             if (BestTimeInSeconds != "--") // Si hay tiempo, se pone el tiempo
             {
-                int minutes = int.Parse(BestTimeInSeconds) / 60;
-                int seconds = int.Parse(BestTimeInSeconds) % 60;
+                int minutes = 0, seconds = 0;
+                int.TryParse(BestTimeInSeconds, out minutes);
+                minutes/=60;
+                int.TryParse(BestTimeInSeconds, out seconds);
+                minutes %= 60;
+                
                 if (minutes > 0)
                 {
                     Money.text = minutes + " minutes, " + seconds + " seconds";

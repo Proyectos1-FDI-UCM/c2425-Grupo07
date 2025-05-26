@@ -186,7 +186,11 @@ public class LevelManager : MonoBehaviour
     /// Variable que almacena cuanto tiempo lleva el jugador en el nivel Infinito desde el inicio
     /// </summary>
     private float elapsedTime;
-    
+
+    /// <summary>
+    /// Variable que almacena el tiempo con el que se reducirá el timer con más frecuencia
+    /// </summary>
+    private float timeCountDown=1;
 
     /// <summary>
     /// _minutesShow son los minutos para mostrar en el timer del juego
@@ -273,59 +277,15 @@ public class LevelManager : MonoBehaviour
     {
         if (_continue)
         {
-            _currentSecondsLeft -= Time.deltaTime;
+            _currentSecondsLeft -= Time.deltaTime*timeCountDown;
             elapsedTime += Time.deltaTime;
             #region 
             float minutes = elapsedTime/60;
-            /*
-            if (InfiniteMode)
+            #endregion            
+            if (InfiniteMode && (int)elapsedTime > 0 && elapsedTime % 30>=1 && elapsedTime %30 <=2 && timeCountDown<2)
             {
-               
-            if (minutes < InfModeFirstWave)
-            {
-                if (!hasShownFirstWaveAlert)
-                {
-                    ShowAlerts(@$"{InfModeFirstWave} MINUTES!
-                            20% LESS TIME ON DELIVERS
-                            ");
-                    hasShownFirstWaveAlert = true;
-                }
+                timeCountDown+=0.0001f;
             }
-            else if (minutes < InfModeSecondWave)
-            {
-                if (!hasShownSecondWaveAlert)
-                {
-                    ShowAlerts(@$"{InfModeSecondWave} MINUTES!
-                            30% LESS TIME ON DELIVERS
-                            ");
-                    hasShownSecondWaveAlert = true;
-                }
-            }
-            else if (minutes < InfModeThirdWave)
-            {
-                if (!hasShownThirdWaveAlert)
-                {
-                    ShowAlerts(@$"{InfModeThirdWave} MINUTES!
-                            50% LESS TIME ON DELIVERS
-                            ");
-                    hasShownThirdWaveAlert = true;
-                }
-            }
-            else if (minutes < InfModeRemainingWave)
-            {
-                if (!hasShownRemainingWaveAlert)
-                {
-                    ShowAlerts(@$"{InfModeRemainingWave} MINUTES!
-                            75% LESS TIME ON DELIVERS
-                            ");
-                    hasShownRemainingWaveAlert = true;
-                }
-            }
-            }
-            */
-            #endregion
-            
-            
         }
         if (_currentSecondsLeft < 0)
         {
@@ -341,7 +301,7 @@ public class LevelManager : MonoBehaviour
                 {
                     _gameManager.SetRange(_levelRange, _levelNum);
                 }
-                if (_gameManager.GetMoney(_levelNum) < Money)
+                if (_gameManager.GetScoreValue(_levelNum) < Money)
                 {
                     _gameManager.SetMoney(Money, _levelNum);
                     _gameManager.SetRange(_levelRange, _levelNum);
@@ -350,14 +310,14 @@ public class LevelManager : MonoBehaviour
             }
             else // Si el nivel es infinito, se calcula el new best utilizando las mismas variables que con el dinero
             {
-                Debug.Log($"BEFORE Best Time: {_gameManager.GetTime(_levelNum)}");
+                Debug.Log($"BEFORE Best Time: {_gameManager.GetScoreValue(_levelNum)}");
                 int tiempotruncado = (int)elapsedTime;
-                if (_gameManager.GetTime(_levelNum) + 0.05f < tiempotruncado ) // Se añade un pequeño margen para evitar errores de redondeo
+                if (_gameManager.GetScoreValue(_levelNum) + 0.05f < tiempotruncado ) // Se añade un pequeño margen para evitar errores de redondeo
                 {
                     _gameManager.SetTime(tiempotruncado, _levelNum);
                     newBestFlag = true;
                 }
-                Debug.Log($"Current Time: {tiempotruncado}, Stored Best Time: {_gameManager.GetTime(_levelNum)}");
+                Debug.Log($"Current Time: {tiempotruncado}, Stored Best Time: {_gameManager.GetScoreValue(_levelNum)}");
             }
             
             TimeIsOverText();
@@ -610,7 +570,7 @@ public class LevelManager : MonoBehaviour
 
         }
 
-       
+        
 
         if (_receiver != null)
         {

@@ -423,28 +423,28 @@ public class GameManager : MonoBehaviour
     /// <param name="_levelToAssign">El nivel para asignar el rango</param>
     public void SetTime(int seconds, int _levelToAssign)
     {
-        MoneyNumberlevel[_levelToAssign] = seconds;
+        if (MoneyNumberlevel != null && MoneyNumberlevel.Length > 0)
+        {
+            MoneyNumberlevel[_levelToAssign] = seconds;
+        }
         PlayerPrefs.SetString("MoneyLevel: " + _levelToAssign, seconds.ToString());
     }
     /// <summary>
     /// GetMoney devuelve la cantidad de dinero obtenida en el nivel
+    /// Si es en el infinito devolverá tiempo
     /// </summary>
     /// <param name="_levelToAssign">El nivel para asignar el rango</param>
     /// <returns></returns>
-    public int GetMoney(int _levelToAssign)
+    public int GetScoreValue(int _levelToAssign)
     {
-        return MoneyNumberlevel[_levelToAssign];
+        int scoreReturn = 0;
+        if (MoneyNumberlevel != null && MoneyNumberlevel.Length >0)
+        {
+            scoreReturn = MoneyNumberlevel[_levelToAssign];
+        }
+        return scoreReturn;
     }
 
-    /// <summary>
-    /// GetTime devuelve la cantidad de dinero obtenida en el nivel (en el nivel infinito es el tiempo)
-    /// </summary>
-    /// <param name="_levelToAssign">El nivel para asignar el rango</param>
-    /// <returns></returns>
-    public int GetTime(int _levelToAssign)
-    {
-        return MoneyNumberlevel[_levelToAssign];
-    }
     /// <summary>
     /// Inicializa el array de los niveles y asigna el dinero y rango (si tiene) de cada nivel
     /// </summary>

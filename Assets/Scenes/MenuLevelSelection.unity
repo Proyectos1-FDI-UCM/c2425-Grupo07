@@ -12838,7 +12838,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "3000      2250     \n1750      1250\n800       500\n<500"
+  m_text: "1750      1550     \n1300      1100\n900       500\n<500"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 6a2bb841144cc3940ab388c1548a08ee, type: 2}
   m_sharedMaterial: {fileID: -5589831734430718327, guid: 6a2bb841144cc3940ab388c1548a08ee, type: 2}
@@ -12972,6 +12972,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 297250889081714122, guid: b9d38b1c8804cb04cb427847ab4bee14, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value: 
+      objectReference: {fileID: 1885559219}
     - target: {fileID: 592021387874660035, guid: b9d38b1c8804cb04cb427847ab4bee14, type: 3}
       propertyPath: m_Navigation.m_Mode
       value: 4
@@ -13607,6 +13611,17 @@ PrefabInstance:
 --- !u!114 &1885559218 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7570196122705098860, guid: b9d38b1c8804cb04cb427847ab4bee14, type: 3}
+  m_PrefabInstance: {fileID: 1885559217}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &1885559219 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7425919705975821423, guid: b9d38b1c8804cb04cb427847ab4bee14, type: 3}
   m_PrefabInstance: {fileID: 1885559217}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
