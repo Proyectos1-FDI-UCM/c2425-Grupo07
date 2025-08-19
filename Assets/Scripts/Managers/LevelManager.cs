@@ -6,10 +6,13 @@
 // Proyectos 1 - Curso 2024-25
 //---------------------------------------------------------
 
-using UnityEngine;
-using TMPro;
 using System.Collections;
+using TMPro;
+using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.U2D;
+using UnityEngine.UI;
+//using UnityEngine.UIElements;
 
 
 /// <summary>
@@ -158,6 +161,18 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private int InfModeSecondWave = 8;
     [SerializeField] private int InfModeThirdWave = 15;
     [SerializeField] private int InfModeRemainingWave = 25;
+
+    //Hecho por Guillermo Para decir cada jugador
+    [SerializeField] private Image[] PlayerImages;
+    [SerializeField] private Sprite[] PlayerSprites;
+    //Para decidir si se usaron chetos
+    [SerializeField] private Image CheatImage;
+    [SerializeField] private Sprite CheatSprite;
+    [SerializeField] private GameObject CheatLevel;
+    //Input Field para introducir tu nombre
+    [SerializeField] private GameObject InputField;
+    [SerializeField] private TextMeshProUGUI ElapsedTxt;
+    [SerializeField] private TextMeshProUGUI ElapsedSecondsTxt;
     #endregion
 
     // ---- ATRIBUTOS PRIVADOS ----
@@ -185,22 +200,12 @@ public class LevelManager : MonoBehaviour
     /// <summary>
     /// Variable que almacena cuanto tiempo lleva el jugador en el nivel Infinito desde el inicio
     /// </summary>
-    private float elapsedTime;
+    private float _elapsedTime;
 
     /// <summary>
     /// Variable que almacena el tiempo con el que se reducirá el timer con más frecuencia
     /// </summary>
     private float timeCountDown=1;
-
-    /// <summary>
-    /// _minutesShow son los minutos para mostrar en el timer del juego
-    /// </summary>
-    private int _minutesShow;
-
-    /// <summary>
-    /// _secondsShow son los segundos para mostrar en el timer del juego
-    /// </summary>
-    private int _secondsShow;
 
     /// <summary>
     /// _levelRange es el rango obtenido en la partida
@@ -213,15 +218,21 @@ public class LevelManager : MonoBehaviour
     private Receiver _receiver;
 
     //Estas boleanas permiten que los metodos de alerta no se llamen cada frame en el que el "if" se cumple
-    private bool hasShownFirstWaveAlert = false;
-    private bool hasShownSecondWaveAlert = false;
-    private bool hasShownThirdWaveAlert = false;
-    private bool hasShownRemainingWaveAlert = false;
+    //private bool _hasShownFirstWaveAlert = false;
+    //private bool _hasShownSecondWaveAlert = false;
+    //private bool _hasShownThirdWaveAlert = false;
+    //private bool _hasShownRemainingWaveAlert = false;
 
     /// <summary>
     /// Un flag que indica si el jugador ha conseguido un nuevo mejor tiempo o no, se resetea a false después de cada partida.
     /// </summary>
-    public bool newBestFlag = false;
+    bool _newBestFlag = false;
+
+    private PlayerManager[] _nPlayers;
+
+    bool _restando;
+
+    bool _cheated = false;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -236,7 +247,8 @@ public class LevelManager : MonoBehaviour
         {
             _receiver = FindAnyObjectByType<Receiver>();
         }
-       
+        _nPlayers = FindObjectsByType<PlayerManager>(FindObjectsSortMode.InstanceID);
+
         if (_gameManager == null)
         {
             _gameManager = GameManager.Instance;
@@ -244,7 +256,7 @@ public class LevelManager : MonoBehaviour
         isRack = _gameManager.ReturnBool();
         StartTimer();
         Money = 0;
-        elapsedTime = 0;
+        _elapsedTime = 0;
 
         // Establecer el modo de juego en pausado
         //Time.timeScale = 0;
@@ -266,7 +278,15 @@ public class LevelManager : MonoBehaviour
                 _initialPos[i] = PileOfCash.transform.GetChild(i).GetComponent<SizeAnimation>().ReturnUIPos();
             }
         }
-        newBestFlag = false;
+        if (!_gameManager.ReturnCheats() && CheatLevel!= null)
+        {
+            CheatLevel.SetActive(false);    
+        }
+        else if (CheatLevel != null) 
+        {
+            CheatLevel.SetActive(true);
+        }
+        _newBestFlag = false;
     }
     /// <summary>
     /// Cuando se pueda continuar disminuye el timer
@@ -277,17 +297,30 @@ public class LevelManager : MonoBehaviour
     {
         if (_continue)
         {
+            if (GameManager.HasInstance() && GameManager.Instance.ReturnDev())
+            {
+                _cheated = true;
+            }
             _currentSecondsLeft -= Time.deltaTime*timeCountDown;
-            elapsedTime += Time.deltaTime;
+            _elapsedTime += Time.deltaTime;
+            if (ElapsedTxt != null)
+            {
+                ElapsedTxt.text = string.Format("{0:00}:{1:00}", _elapsedTime/60, _elapsedTime%60);
+            }
+            if (ElapsedSecondsTxt!=null)
+            {
+                int TotalSecs = (int)_elapsedTime;
+                ElapsedSecondsTxt.text = TotalSecs.ToString();
+            }
             #region 
-            float minutes = elapsedTime/60;
+            float minutes = _elapsedTime/60;
             #endregion            
-            if (InfiniteMode && (int)elapsedTime > 0 && elapsedTime % 30>=1 && elapsedTime %30 <=2 && timeCountDown<2)
+            if (InfiniteMode && (int)_elapsedTime > 0 && _elapsedTime % 30>=1 && _elapsedTime %30 <=2 && timeCountDown<2)
             {
                 timeCountDown+=0.0001f;
             }
         }
-        if (_currentSecondsLeft < 0)
+        if (_currentSecondsLeft < 0 && _gameManager!= null)
         {
             StopTimer();
             PlayerPrefs.SetInt("IsFirstTime", 1); // 1 false
@@ -295,27 +328,30 @@ public class LevelManager : MonoBehaviour
             if (!InfiniteMode) // Si es el nivel normal, se calcula el rango, el dinero y se almacena en el GameManager
             {
                 _levelRange = CalculateRange(Money);
-                if ((_gameManager.GetRange(_levelNum) == Range.F && (_levelRange == Range.S || _levelRange == Range.A || _levelRange == Range.B)) ||
-                    (_gameManager.GetRange(_levelNum) == Range.B && (_levelRange == Range.S || _levelRange == Range.A)) ||
-                    (_gameManager.GetRange(_levelNum) == Range.A && _levelRange == Range.S))
+                Range ThisLevelRange = _gameManager.GetRange(_levelNum);
+                if ((ThisLevelRange == Range.F && (_levelRange == Range.S || _levelRange == Range.A || _levelRange == Range.B)) ||
+                    (ThisLevelRange == Range.B && (_levelRange == Range.S || _levelRange == Range.A)) ||
+                    (ThisLevelRange == Range.A && _levelRange == Range.S))
                 {
                     _gameManager.SetRange(_levelRange, _levelNum);
                 }
                 if (_gameManager.GetScoreValue(_levelNum) < Money)
                 {
-                    _gameManager.SetMoney(Money, _levelNum);
+                    _gameManager.SetMoney(Money, _levelNum, _nPlayers.Length);
                     _gameManager.SetRange(_levelRange, _levelNum);
-                    newBestFlag = true;
+                    _newBestFlag = true;
+
+
                 }
             }
             else // Si el nivel es infinito, se calcula el new best utilizando las mismas variables que con el dinero
             {
                 Debug.Log($"BEFORE Best Time: {_gameManager.GetScoreValue(_levelNum)}");
-                int tiempotruncado = (int)elapsedTime;
+                int tiempotruncado = (int)_elapsedTime;
                 if (_gameManager.GetScoreValue(_levelNum) + 0.05f < tiempotruncado ) // Se añade un pequeño margen para evitar errores de redondeo
                 {
-                    _gameManager.SetTime(tiempotruncado, _levelNum);
-                    newBestFlag = true;
+                    _gameManager.SetTime(tiempotruncado, _levelNum, _nPlayers.Length);
+                    _newBestFlag = true;
                 }
                 Debug.Log($"Current Time: {tiempotruncado}, Stored Best Time: {_gameManager.GetScoreValue(_levelNum)}");
             }
@@ -400,7 +436,7 @@ public class LevelManager : MonoBehaviour
     /// <param name="ammount"></param>
     public void SumTime(float ammount)
     {
-        float minutes = elapsedTime/60;
+        float minutes = _elapsedTime/60;
         float timeFactor;
         if (minutes < InfModeFirstWave)
         {
@@ -470,6 +506,20 @@ public class LevelManager : MonoBehaviour
         return _currentSecondsLeft;
     }
 
+    public string[] ReturnPlayers()
+    {
+        string[] CurrentPlayers = new string[_nPlayers.Length];
+        for (int i = 0; i<CurrentPlayers.Length;i++)
+        {
+            CurrentPlayers[i]= _nPlayers[i].ToString();
+        }
+        return CurrentPlayers;
+    }
+
+    public bool returnNewBest()
+    {
+        return _newBestFlag;
+    }
     #endregion
 
     // ---- MÉTODOS PRIVADOS ----
@@ -486,24 +536,9 @@ public class LevelManager : MonoBehaviour
     // ShowTime() muestra el tiempo restante en formato MM:SS
     private void ShowTime()
     {
-        _minutesShow = (int)_currentSecondsLeft / 60;
-        _secondsShow = (int)_currentSecondsLeft % 60;
-        if (_minutesShow < 10 && _secondsShow > 9)
-        {
-            ShowText.text = "0" + _minutesShow + ":" + _secondsShow;
-        }
-        else if (_minutesShow < 10 && _secondsShow < 10)
-        {
-            ShowText.text = "0" + _minutesShow + ":" + "0" + _secondsShow;
-        }
-        else if (_minutesShow > 9 && _secondsShow > 9)
-        {
-            ShowText.text = _minutesShow + ":" + _secondsShow;
-        }
-        else if (_minutesShow > 9 && _secondsShow < 10)
-        {
-            ShowText.text = _minutesShow + ":" + "0" + _secondsShow;
-        }
+        //_minutesShow = (int)_currentSecondsLeft / 60;
+        //_secondsShow = (int)_currentSecondsLeft % 60;
+        ShowText.text = string.Format("{0:00}:{1:00}", _currentSecondsLeft/60, _currentSecondsLeft%60);
     }
 
     private void TimeIsOverText()
@@ -520,15 +555,38 @@ public class LevelManager : MonoBehaviour
             _levelNameText.text = "Infinite Level";
             break;
         }
-
-
+        if (PlayerImages != null && _nPlayers != null && PlayerImages.Length>0 && PlayerSprites != null)
+        {
+            int _pType = 0; // 0 Albert Reparador, 1 Rack Rápido
+            for (int i = 0; i < _nPlayers.Length; i++)
+            {
+                PlayerImages[i].color = Color.white;
+                if (_nPlayers[i].PlayerNum() == PlayerType.Velocista)
+                {
+                    _pType = 1;
+                }
+                PlayerImages[i].sprite = PlayerSprites[_pType];
+                //PlayerImages[i].GetComponent<Image>().sprite = PlayerSprites[_pType];
+                _pType = 0;
+            }
+        }
+        if ((_gameManager.ReturnCheats() || _cheated) && CheatImage!=null && CheatSprite!=null)
+        {
+            CheatImage.sprite = CheatSprite;
+            InputField.SetActive(false);
+        }
+        else if (InputField!=null)
+        {
+            InputField.SetActive(true);
+        }
         if (!InfiniteMode)
         {
+            _moneyInPlay.text = Money.ToString();
             _moneyEndText.text = "Gained money: " + Money.ToString() + " $";
-            if (newBestFlag)
+            if (_newBestFlag)
             {
                 _moneyEndText.text += " (NEW BEST!!!)";
-                newBestFlag = false; // Reseteamos el flag para que no se muestre siempre
+                _newBestFlag = false; // Reseteamos el flag para que no se muestre siempre
             }
             if (_levelRange == Range.S)
             {
@@ -561,11 +619,11 @@ public class LevelManager : MonoBehaviour
         }
         else
         {
-            _moneyEndText.text = "Elapsed time: " + secondsToMMSS(elapsedTime);
-            if (newBestFlag)
+            _moneyEndText.text = "Elapsed time: " + secondsToMMSS(_elapsedTime);
+            if (_newBestFlag)
             {
                 _moneyEndText.text += " (NEW BEST!!!)";
-                newBestFlag = false; // Reseteamos el flag para que no se muestre siempre
+                _newBestFlag = false; // Reseteamos el flag para que no se muestre siempre
             }
 
         }
@@ -665,6 +723,7 @@ public class LevelManager : MonoBehaviour
         ResetCashPos();
         if (AmountToSum > 0)
         {
+            _restando = false;
             PileOfCash.SetActive(true);
             float _delay = 0.02f;
             int _childCounter = 0;
@@ -688,7 +747,7 @@ public class LevelManager : MonoBehaviour
             int _amountCounter = 0; // Inicio el contador de dinero que irá subiendo cada vez que un billete llegue al final, si no hay billete sube más rápido
             float _amountToRepresent = 0;
 
-            while (_amountCounter <= AmountToSum)// Mueve los billetes y los desactiva al llegar a endPos mientras se incrementa el contador de dinero
+            while (_amountCounter <= AmountToSum && _currentSecondsLeft > 0 && !_restando)// Mueve los billetes y los desactiva al llegar a endPos mientras se incrementa el contador de dinero
             {
                 yield return 0; // Espera durante un frame
                 if (!InfiniteMode)
@@ -730,9 +789,10 @@ public class LevelManager : MonoBehaviour
         }
         else
         {
+            _restando = true;
             int _moneyCounter = 0;
             PileOfCash.transform.GetChild(0).gameObject.SetActive(true);
-            while (Money >= 0 && _moneyCounter >= AmountToSum)
+            while (Money >= 0 && _moneyCounter >= AmountToSum && _currentSecondsLeft > 0 && _restando)
             {
                 yield return 0; // Espera durante un frame
                 float _dineroARepresentar = (Money - AmountToSum) + _moneyCounter; //esto se hace con una cantidad de dinero ya actualizada
@@ -746,8 +806,8 @@ public class LevelManager : MonoBehaviour
             _moneyInPlay.color = Color.green;
             PileOfCash.transform.GetChild(0).GetComponent<SizeAnimation>().SizeUI(0);
             PileOfCash.transform.GetChild(0).gameObject.SetActive(false);
-            _moneyInPlay.text = "" + Money;
         }
+        _moneyInPlay.text = "" + Money;
     }
 
     private void ShowAlerts(string text)

@@ -28,7 +28,7 @@ public class CreditsScroll : MonoBehaviour
     [SerializeField] private GameObject CreditsGroup; //Game Object que contiene todos los creditos
     [SerializeField] private Animator Animator;//Animator del Game Object
     [SerializeField] private float FastSpeed = 3f; //Velocidad de la animación cuando se acerera
-
+    [SerializeField] SceneLoader SceneLoader;
     #endregion
 
     // ---- ATRIBUTOS PRIVADOS ----
@@ -87,26 +87,12 @@ public class CreditsScroll : MonoBehaviour
     // mayúscula, incluida la primera letra)
     // Ejemplo: GetPlayerController
 
-    /// <summary>
-    /// Dependiendo del input, si es enter, se va a la escena de título, si es la barra de espacio se aumenta 
-    /// la velocidad, si se le pulsa otra vez se podrá volver a la velocidad normal
-    /// </summary>
-    private void HandleInput()
-    {
-        if (_inputManager.PickDropWasPressedThisFrame())
-        {
-            ScrollQuick();
-        }
-        else if (_inputManager.PauseWasPressedThisFrame())
-        {
-            ReturnToTitle();
-        }
-    }
+
 
     /// <summary>
     /// Llamado desde el HandleInput, activa y desactiva la velocidad de la animación
     /// </summary>
-    private void ScrollQuick()
+    public void ScrollQuick()
     {
         _isActive = !_isActive;
         SetSpeed(_isActive ? FastSpeed : _normalSpeed);
@@ -124,9 +110,12 @@ public class CreditsScroll : MonoBehaviour
     /// <summary>
     /// Carga la escena de título
     /// </summary>
-    private void ReturnToTitle()
+    public void ReturnToTitle()
     {
-        SceneManager.LoadScene("TitleScreen");
+        if (SceneLoader != null)
+        {
+            SceneLoader.WarpScene("TitleScreen");
+        }
     }
     #endregion
 
@@ -136,7 +125,21 @@ public class CreditsScroll : MonoBehaviour
     // El convenio de nombres de Unity recomienda que estos métodos
     // se nombren en formato PascalCase (palabras con primera letra
     // mayúscula, incluida la primera letra)
-
+    /// <summary>
+    /// Dependiendo del input, si es enter, se va a la escena de título, si es la barra de espacio se aumenta 
+    /// la velocidad, si se le pulsa otra vez se podrá volver a la velocidad normal
+    /// </summary>
+    private void HandleInput()
+    {
+        if (_inputManager.PickDropWasPressedThisFrame())
+        {
+            ScrollQuick();
+        }
+        else if (_inputManager.PauseWasPressedThisFrame())
+        {
+            ReturnToTitle();
+        }
+    }
     #endregion
 
 } // class CreditsScrow 

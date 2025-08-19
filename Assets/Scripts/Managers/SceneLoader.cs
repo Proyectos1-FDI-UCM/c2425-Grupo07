@@ -7,6 +7,7 @@
 
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Animations;
 using UnityEngine.SceneManagement;
 // Añadir aquí el resto de directivas using
 
@@ -67,7 +68,15 @@ public class SceneLoader : MonoBehaviour
     /// <param name="nameScene">Nombre de la escena a la que se quiere ir</param>
     public void WarpScene(string nameScene)
     {
-        SettingsManager.Instance.PlaySFX(ButtonSound);
+        if (SettingsManager.Instance!=null)
+        {
+            SettingsManager.Instance.PlaySFX(ButtonSound);
+        }
+        Time.timeScale = 1f; // Asegurarse de que el juego no esté pausado
+        if (InputManager.HasInstance())
+        {
+            InputManager.Instance.EnableActionMap("Player");
+        }
         StartCoroutine(DelayOnSceneChange(nameScene));
     }
 
@@ -99,7 +108,8 @@ public class SceneLoader : MonoBehaviour
     {
         string actualSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         SettingsManager.Instance.PlaySFX(ButtonSound);
-        StartCoroutine(DelayOnSceneChange(actualSceneName, true));
+
+        StartCoroutine(DelayOnSceneChange(actualSceneName/*, true*/));
     }
     #endregion
 
@@ -118,7 +128,7 @@ public class SceneLoader : MonoBehaviour
     /// <param name="Unpause"></param>
     /// <param name="delay"></param>
     /// <returns></returns>
-    private IEnumerator DelayOnSceneChange(string nameScene, bool Unpause = true, float delay =1f)
+    private IEnumerator DelayOnSceneChange(string nameScene/*, bool Unpause = true*/, float delay =1f)
     {
         transition.SetTrigger("FadeIn");
         yield return new WaitForSecondsRealtime(delay);

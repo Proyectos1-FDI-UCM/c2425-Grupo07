@@ -58,6 +58,8 @@ public class PlayerDash : MonoBehaviour
     private bool _isDashing = false;
     private float timecounter = 0f;
     private Vector2 _dashVelocity;
+
+    //private InputManager _inputManager;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -76,13 +78,13 @@ public class PlayerDash : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (InputManager.Instance.DashWasPressedThisFrame())
+        if (InputManager.HasInstance() && InputManager.Instance.DashWasPressedThisFrame())
         {
             RequestDash();
         }
         if (_isDashing)
         {
-            if (timecounter < DashDuration)
+            if (InputManager.HasInstance() && timecounter < DashDuration)
             {
                 timecounter += Time.deltaTime;
                 // Aplico la velocidad del dash al la variable _dashVelocity que después tomara PlayerMovement para aplicar la velocidad al Rigidbody2D

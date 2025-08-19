@@ -267,7 +267,7 @@ public class Objects : MonoBehaviour
     private bool IsSameMaterialType(MaterialType material, MaterialType required)
     {
         // Compara los tipos de material
-        Debug.Log(material == required);
+        //Debug.Log(material == required);
         return material == required;
     }
 

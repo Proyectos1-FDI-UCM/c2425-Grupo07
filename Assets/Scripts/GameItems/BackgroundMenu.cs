@@ -83,10 +83,21 @@ public class BackgroundMenu : MonoBehaviour
         }
 
         // Calcula el parallax
-        Vector2 cameraOffset = _pixelPerfect.RoundToPixel(_camTransform.position);
-        float parallaxOffset = cameraOffset.x * ParallaxEffect;
-        transform.position = _pixelPerfect.RoundToPixel(
-            new Vector2(_startPos.x + parallaxOffset, transform.position.y));
+        Vector2 cameraOffset;
+        if (_pixelPerfect!=null)
+        {
+            cameraOffset = _pixelPerfect.RoundToPixel(_camTransform.position);
+            float parallaxOffset = cameraOffset.x * ParallaxEffect;
+            transform.position = _pixelPerfect.RoundToPixel(
+                new Vector2(_startPos.x + parallaxOffset, transform.position.y));
+        }
+        else
+        {
+            cameraOffset = _camTransform.position;
+            float parallaxOffset = cameraOffset.x * ParallaxEffect;
+            transform.position = new Vector2(_startPos.x + parallaxOffset, transform.position.y);
+        }
+
 
         // Repite el fondo
         float relativeCamPos = cameraOffset.x * (1 - ParallaxEffect);

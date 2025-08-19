@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 3213935928180906448}
   - component: {fileID: 3624883344303887281}
   - component: {fileID: 8660095150174552816}
+  - component: {fileID: 3160741938305849004}
+  - component: {fileID: -44232877402136439}
   - component: {fileID: 4943864478356929494}
   - component: {fileID: -116823599935405296}
   - component: {fileID: 1662058436714557962}
@@ -24,7 +26,6 @@ GameObject:
   - component: {fileID: 3716442948494014657}
   - component: {fileID: -7595878016294337482}
   - component: {fileID: 3801942270484709432}
-  - component: {fileID: -44232877402136439}
   - component: {fileID: 8255830013518405046}
   m_Layer: 6
   m_Name: Rack
@@ -136,6 +137,86 @@ CircleCollider2D:
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 0.02
+--- !u!61 &3160741938305849004
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7584395163546786512}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: -0.17}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.43333334, y: 0.6}
+    newSize: {x: 1, y: 2}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 0.337, y: 0.26}
+  m_EdgeRadius: 0
+--- !u!70 &-44232877402136439
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7584395163546786512}
+  m_Enabled: 0
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0.0048621963, y: -0.16850863}
+  m_Size: {x: 0.33746263, y: 0.26298583}
+  m_Direction: 1
 --- !u!50 &4943864478356929494
 Rigidbody2D:
   serializedVersion: 4
@@ -277,6 +358,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 30e3774e-9c6e-4856-b155-b5a645d24842
     m_ActionName: UI/ClosePauseMenu[/Keyboard/escape]
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 6b55b73c-68cd-43fd-b6bb-15d2bb43d60c
+    m_ActionName: Player/DevMode[/Keyboard/1]
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -377,6 +462,7 @@ MonoBehaviour:
   MaterialPositionOffset: {x: 0, y: 1}
   PickSFX: {fileID: 8300000, guid: d241c56601c67ae41ad1a6fd4745419b, type: 3}
   DropSFX: {fileID: 8300000, guid: 47cff1c736f2cd3448976f4fa8d6d25a, type: 3}
+  _actualMesa: {fileID: 0}
 --- !u!114 &5208378399631633673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -413,7 +499,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f7a509e9d3e04fa627000c4e9a585, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _level: {fileID: 0}
 --- !u!114 &3801942270484709432
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -426,41 +511,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c23b75e5bd40a4bb18a055b69393ed67, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!70 &-44232877402136439
-CapsuleCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7584395163546786512}
-  m_Enabled: 1
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 0
-  m_UsedByComposite: 0
-  m_Offset: {x: 0.0048621963, y: -0.16850863}
-  m_Size: {x: 0.33746263, y: 0.26298583}
-  m_Direction: 1
 --- !u!82 &8255830013518405046
 AudioSource:
   m_ObjectHideFlags: 0

@@ -67,7 +67,7 @@ public class GameManager : MonoBehaviour
     /// Booleana del personaje, true si es Rack, false si es Albert
     /// </summary>
     [SerializeField] private bool IsRack = false;
-    
+
     /// <summary>
     /// Texto que muestra el dinero recopilado en el nivel prinicpal
     /// </summary>
@@ -124,6 +124,12 @@ public class GameManager : MonoBehaviour
     private bool _isDev = false; // Comprueba si el modo X2 se ha activado
     private int _playerDoneTutorial; //Booleano que comprueba si el jugador se pasó el tutorial o no
     private TextMeshProUGUI NextTutorialText;
+    /// <summary>
+    /// Booleana del jugador, true si usa chetos, false si no
+    /// </summary>
+    private bool IsCheating = false;
+
+    private PauseMenuManager _pauseManager;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -178,10 +184,12 @@ public class GameManager : MonoBehaviour
             _instance = null;
         } // if somos la instancia principal
     }
-
+    private void Start()
+    {
+    }
     protected void Update()
     {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "MenuLevelSelection")
+        if (SceneManager.GetActiveScene().name != "MenuLevelSelection")
         {
             StatsUpdated = false;
         }
@@ -193,7 +201,7 @@ public class GameManager : MonoBehaviour
         //Hecho por Guillermo, Activa y desactiva el modo desarrollador al pulsar "1" y "-"
         if (InputManager.Instance != null && InputManager.Instance.DevModeIsPressed() && InputManager.Instance.InteractIsPressed() && !_isDev)
         {
-            _isDev= true;
+            _isDev = true;
             Time.timeScale = 2.0f;
             Debug.Log("DEVMODE");
         }
@@ -206,7 +214,11 @@ public class GameManager : MonoBehaviour
         // Comentario de Oliver: No sería mas util tener un script encargado de hacer esto en un start en vez del GameManager?
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "NivelPrincipal" && PlayerPrefs.GetInt("IsFirstTime", 1) == 1) 
         {
-            if (FindAnyObjectByType<IndicatorChange>() != null && !_firstTime && FindAnyObjectByType<LevelManager>() != null && FindAnyObjectByType<LevelManager>().GetCurrentSecondsLeft() > 0)
+            if (_pauseManager == null && FindAnyObjectByType<PauseMenuManager>() != null)
+            {
+                _pauseManager = FindAnyObjectByType<PauseMenuManager>();
+            }
+            if (_pauseManager!= null && _pauseManager.ReturnCanPause() && FindAnyObjectByType<IndicatorChange>() != null && !_firstTime && FindAnyObjectByType<LevelManager>() != null && FindAnyObjectByType<LevelManager>().GetCurrentSecondsLeft() > 0)
             {
                 _indicatorChange = FindAnyObjectByType<IndicatorChange>();
                 _indicatorChange.On();
@@ -269,6 +281,11 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    public bool ReturnDev()
+    {
+        return _isDev;
+    }
+
     /// <summary>
     /// Método que cambia la escena actual por la indicada en el parámetro.
     /// </summary>
@@ -289,7 +306,7 @@ public class GameManager : MonoBehaviour
         //
         // En realidad... todo esto es algo antiguo por lo que lo mismo ya está resuelto)
         System.GC.Collect();
-        UnityEngine.SceneManagement.SceneManager.LoadScene(index);
+         SceneManager.LoadScene(index);
         System.GC.Collect();
     } // ChangeScene
 
@@ -343,13 +360,36 @@ public class GameManager : MonoBehaviour
     //Carga la escena dependiendo de _levelName
     public void ChangeToLevel()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(LevelName);
+         SceneManager.LoadScene(LevelName);
     }
 
     //Devuelve la booleana _isRack al ser llamado
     public bool ReturnBool()
     {
         return IsRack;
+    }
+    //Devuelve la booleana _usedCheats al ser llamado
+    public void ChangeCheating()
+    {
+        if (IsCheating)
+        {
+            IsCheating = false;
+        }
+        else
+        {
+            IsCheating=true;
+        }
+    }
+    public bool ReturnCheats()
+    {
+        if (_isDev)
+        {
+            return true;
+        }
+        else
+        {
+            return IsCheating;
+        }
     }
 
     public void SetPlayer(GameObject _playerToSet)
@@ -400,7 +440,15 @@ public class GameManager : MonoBehaviour
     /// <returns></returns>
     public LevelManager.Range GetRange(int _levelToAssign)
     {
-        return LevelsRange[_levelToAssign];
+        if (LevelsRange != null && LevelsRange.Length > _levelToAssign)
+        {
+            return LevelsRange[_levelToAssign];
+        }
+        else
+        { // Para hacer testing en la escena del nivel se pondrá en la primera posición
+            LevelsRange = new LevelManager.Range[1];
+            return LevelsRange[0];
+        }
     }
 
     /// <summary>
@@ -408,10 +456,32 @@ public class GameManager : MonoBehaviour
     /// </summary>
     /// <param name="_money">Cantidad de dinero obtenido en la partida</param>
     /// <param name="_levelToAssign">El nivel para asignar el rango</param>
-    public void SetMoney(int _money, int _levelToAssign)
+    public void SetMoney(int _money, int _levelToAssign, int nPlayers)
     {
-        MoneyNumberlevel[_levelToAssign] = _money;
-        PlayerPrefs.SetString("MoneyLevel: " + _levelToAssign, _money.ToString());
+        if (MoneyNumberlevel!= null &&  MoneyNumberlevel.Length > _levelToAssign)
+        {
+            MoneyNumberlevel[_levelToAssign] = _money;
+            PlayerPrefs.SetString("MoneyLevel: " + _levelToAssign, _money.ToString());
+        }
+        else
+        {// Para hacer testing en la escena del nivel se pondrá en la primera posición
+            MoneyNumberlevel = new int[1];
+            MoneyNumberlevel[0] = _money;
+            PlayerPrefs.SetString("MoneyLevel: " + _levelToAssign, _money.ToString());
+        }
+        //string PlayerInLevel = "";
+        //for (int i = 0; i < nPlayers; i++)
+        //{
+        //    if (!IsRack)
+        //    {
+        //        PlayerInLevel += "Albert ";
+        //    }
+        //    else
+        //    {
+        //        PlayerInLevel += "Rack ";
+        //    }
+        //}
+        //PlayerPrefs.SetString("CharactInLevel: " + _levelToAssign, PlayerInLevel);
     }
 
     /// <summary>
@@ -421,7 +491,7 @@ public class GameManager : MonoBehaviour
     /// </summary>
     /// <param name="_money">Cantidad de dinero obtenido en la partida</param>
     /// <param name="_levelToAssign">El nivel para asignar el rango</param>
-    public void SetTime(int seconds, int _levelToAssign)
+    public void SetTime(int seconds, int _levelToAssign, int nPlayers)
     {
         if (MoneyNumberlevel != null && MoneyNumberlevel.Length > 0)
         {
@@ -443,6 +513,15 @@ public class GameManager : MonoBehaviour
             scoreReturn = MoneyNumberlevel[_levelToAssign];
         }
         return scoreReturn;
+    }
+
+    /// <summary>
+    /// Devuelve todos los niveles en la escena
+    /// </summary>
+    /// <returns>El array de niveles</returns>
+    public Level[] GetLevels()
+    {
+        return Levels;
     }
 
     /// <summary>
@@ -556,7 +635,7 @@ public class GameManager : MonoBehaviour
     public string GetLevelRank(int level)
     {
         string _levelRank = "";
-        if (Levels != null && level < Levels.Length && Levels[level].GetLevelNum() == level)
+        if (Levels != null && level < Levels.Length && Levels[level] != null && Levels[level].GetLevelNum() == level)
         {
             _levelRank = Levels[level].GetRankLetter();    
         }
@@ -570,7 +649,7 @@ public class GameManager : MonoBehaviour
     /// <param name="TutorialString"></param>
     public void SetTutorialString(string TutorialString)
     {
-        if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Tutorial")
+        if ( SceneManager.GetActiveScene().name == "Tutorial")
         {
             NextTutorialText.text = TutorialString;
         }

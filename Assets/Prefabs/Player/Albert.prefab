@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 9134530467755513829}
   - component: {fileID: 6375822479665735645}
   - component: {fileID: 8530380552882982428}
+  - component: {fileID: 6647081576927211064}
   - component: {fileID: 100436692376507235}
   - component: {fileID: 2449734592731028648}
   - component: {fileID: 8105695341805910284}
@@ -136,6 +137,51 @@ CircleCollider2D:
   m_Offset: {x: 0, y: 0}
   serializedVersion: 2
   m_Radius: 0.02
+--- !u!61 &6647081576927211064
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9153345443677232179}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: -0.17}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.43333334, y: 0.6}
+    newSize: {x: 1, y: 2}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 0.337, y: 0.26}
+  m_EdgeRadius: 0
 --- !u!70 &100436692376507235
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -143,7 +189,7 @@ CapsuleCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9153345443677232179}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Density: 1
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -303,6 +349,10 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 30e3774e-9c6e-4856-b155-b5a645d24842
     m_ActionName: UI/ClosePauseMenu[/Keyboard/escape]
+  - m_PersistentCalls:
+      m_Calls: []
+    m_ActionId: 6b55b73c-68cd-43fd-b6bb-15d2bb43d60c
+    m_ActionName: Player/DevMode[/Keyboard/1]
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -424,6 +474,7 @@ MonoBehaviour:
   MaterialPositionOffset: {x: 0, y: 1}
   PickSFX: {fileID: 8300000, guid: d241c56601c67ae41ad1a6fd4745419b, type: 3}
   DropSFX: {fileID: 8300000, guid: 47cff1c736f2cd3448976f4fa8d6d25a, type: 3}
+  _actualMesa: {fileID: 0}
 --- !u!114 &6136629279217908495
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -460,7 +511,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e6f7a509e9d3e04fa627000c4e9a585, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _level: {fileID: 0}
 --- !u!114 &2854691579954395619
 MonoBehaviour:
   m_ObjectHideFlags: 0

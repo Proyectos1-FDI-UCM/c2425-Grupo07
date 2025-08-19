@@ -43,6 +43,7 @@ public class PlayerAnimation : MonoBehaviour
     private Vector2 _movement; // guarda el movimiento del jugador.
     private Vector2 _lastMove; //guarda la última posición del jugador.
 
+    //private InputManager _inputManager;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -64,11 +65,11 @@ public class PlayerAnimation : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (InputManager.Instance.InteractWasPressedThisFrame())
+        if (InputManager.HasInstance() && InputManager.Instance.InteractWasPressedThisFrame())
         {
             SetBoolTrue();
         }
-        else if (InputManager.Instance.InteractWasReleasedThisFrame())
+        else if (InputManager.HasInstance() && InputManager.Instance.InteractWasReleasedThisFrame())
         {
             SetBoolFalse();
         }

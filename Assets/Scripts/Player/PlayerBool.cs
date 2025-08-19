@@ -27,7 +27,8 @@ public class PlayerBool : MonoBehaviour
     // públicos y de inspector se nombren en formato PascalCase
     // (palabras con primera letra mayúscula, incluida la primera letra)
     // Ejemplo: MaxHealthPoints
-    [SerializeField] private Canvas Canvas; //Canvas con la selección del jugador
+
+    //[SerializeField] private Canvas Canvas; //Canvas con la selección del jugador
 
     #endregion
 
@@ -41,8 +42,7 @@ public class PlayerBool : MonoBehaviour
     // Ejemplo: _maxHealthPoints
     private bool _isRack; // true si el jugador eligió a Rack, false si eligió a Albert
     private GameManager _gameManager; //Referencia para el GameManager
-    private bool _isSelectionActive; // Indica si el SelectionPlayer está activo
-
+    private Level _aLevel; // Indica si el SelectionPlayer está activo
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -59,6 +59,20 @@ public class PlayerBool : MonoBehaviour
     void Start()
     {
         if(_gameManager == null) _gameManager = GameManager.Instance;
+        if (FindAnyObjectByType<Level>() != null)
+        {
+            _aLevel = FindAnyObjectByType<Level>();
+        }
+    }
+    /// <summary>
+    /// Si se presiona el botón hacia atrás del mando o del teclado 
+    /// </summary>
+    void Update()
+    {
+        if (InputManager.Instance != null && InputManager.Instance.BackWasPressedThisFrame())
+        {
+            ExitCanva();
+        }
     }
     #endregion
 
@@ -102,34 +116,44 @@ public class PlayerBool : MonoBehaviour
     //Esconde el canvas para la seleccion del personaje en caso de querer cambiar de mapa 
     public void ExitCanva()
     {
-        // Esto asegurará que se vuelva al mapa de acción del jugador
-        InputManager.Instance.EnableActionMap("Player");
-        Canvas.gameObject.SetActive(false); // Desactiva el panel de selección de jugador
-        Time.timeScale = 1f; // Reanuda el tiempo si es necesario
+        _aLevel.OnExitLevel();
     }
 
-    public void ShowSelectionPlayer(string levelName)
-    {
-        Canvas.gameObject.SetActive(true);  // Activamos el canvas de selección
-        Time.timeScale = 0f;  // Pausamos el juego
-        InputManager.Instance.EnableActionMap("UI");  // Cambiamos a ActionMap de UI
+    //public void ShowSelectionPlayer()
+    //{
+    //    if (/*Application.isMobilePlatform &&*/ FindAnyObjectByType<PhoneCheck>() != null)
+    //    {
+    //        _androidControl = FindAnyObjectByType<PhoneCheck>().gameObject;
+    //        _androidControl.SetActive(false);
+    //    }
 
-        // Configurar el texto para mostrar el nombre del nivel de manera bonita
-        TextMeshProUGUI text = Canvas.GetComponentInChildren<TextMeshProUGUI>();
-        string[] s = Regex.Split(levelName, @"(?<!^)(?=[A-Z])");
-        text.text = string.Join(" ", s);
+    //    //Canvas.gameObject.SetActive(true);  // Activamos el canvas de selección
+    //    //Time.timeScale = 0f;  // Pausamos el juego
+    //    //InputManager.Instance.EnableActionMap("UI");  // Cambiamos a ActionMap de UI
+    //    //// Configurar el texto para mostrar el nombre del nivel de manera bonita
+    //    //TextMeshProUGUI text = Canvas.GetComponentInChildren<TextMeshProUGUI>();
+    //    //string[] s = Regex.Split(levelName, @"(?<!^)(?=[A-Z])");
+    //    //text.text = string.Join(" ", s);
 
-        // Seleccionamos el primer botón para el uso de un control de mando
-        EventSystem.current.SetSelectedGameObject(FindObjectOfType<Button>().gameObject);
-    }
+    //    //// Seleccionamos el primer botón para el uso de un control de mando
+    //    //EventSystem.current.SetSelectedGameObject(FindObjectOfType<Button>().gameObject);
+    //}
 
     public void HideSelectionPlayer()
     {
-        Canvas.gameObject.SetActive(false);  // Ocultamos el canvas de selección
+        //Canvas.gameObject.SetActive(false);  // Ocultamos el canvas de selección
+        
         Time.timeScale = 1f;  // Reanudamos el juego
         InputManager.Instance.EnableActionMap("Player");  // Volvemos a cambiar el ActionMap a Player
     }
-
+    /// <summary>
+    /// Hecho por Guillermo, 
+    /// Cambia si se están usando cheats o no
+    /// </summary>
+    public void UseCheatsGameManager()
+    {
+        GameManager.Instance.ChangeCheating();
+    }
     #endregion
 
     // ---- MÉTODOS PRIVADOS ----

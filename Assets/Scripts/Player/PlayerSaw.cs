@@ -52,6 +52,8 @@ public class PlayerSaw : MonoBehaviour
     /// _playerVision sirve para llamar luego al script de PlayerVision
     /// </summary>
     private PlayerVision _playerVision;
+
+    //private InputManager _inputManager;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -83,12 +85,12 @@ public class PlayerSaw : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (InputManager.Instance.InteractWasPressedThisFrame() && _playerVision.GetActualMesa() != null
+        if (InputManager.HasInstance() && InputManager.Instance.InteractWasPressedThisFrame() && _playerVision.GetActualMesa() != null
             && _playerVision.GetActualMesa().GetComponent<SawScript>() != null)
         {
             TurnOn();
         }
-        else if ((InputManager.Instance.InteractWasReleasedThisFrame() || InputManager.Instance.MovementVector != Vector2.zero)
+        else if (InputManager.HasInstance() && (InputManager.Instance.InteractWasReleasedThisFrame() || InputManager.Instance.MovementVector != Vector2.zero)
             && _playerVision.GetActualMesa() != null && _playerVision.GetActualMesa().GetComponent<SawScript>() != null || 
             Time.timeScale==0 && _playerVision.GetActualMesa() != null && _playerVision.GetActualMesa().GetComponent<SawScript>() != null)
         {

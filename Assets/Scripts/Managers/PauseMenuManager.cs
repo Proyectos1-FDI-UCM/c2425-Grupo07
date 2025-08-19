@@ -40,9 +40,10 @@ public class PauseMenuManager : MonoBehaviour
     // Atributos privados que se usan internamente en el script.
 
     private bool _controlPannelActive = false; // Indica si el panel de controles está activo.
-    private bool goesToTutorial = false; // Indica si se está yendo al tutorial.
-    private bool _recipeTutorial = false; // Indica si el tutorial de recetas está activo.
-    private PlayerDash _playerDash; // Referencia para controlar si el jugador puede realizar un "dash" (velocidad extra).
+    private bool _goesToTutorial = false; // Indica si se está yendo al tutorial.
+    private bool _canPause;
+    //private bool _recipeTutorial = false; // Indica si el tutorial de recetas está activo.
+    //private PlayerDash _playerDash; // Referencia para controlar si el jugador puede realizar un "dash" (velocidad extra).
     private LevelManager _levelManager; // Referencia al script LevelManager para controlar el estado del nivel.
     private SceneLoader _loaderScene; // Encargado de cargar las escenas del juego
     #endregion
@@ -65,6 +66,8 @@ public class PauseMenuManager : MonoBehaviour
         {
             _loaderScene = FindObjectOfType<SceneLoader>().GetComponent<SceneLoader>();
         }
+        _canPause = false;
+        StartCoroutine(IsStarting());
         tutorialPannelScript = GetComponentInChildren<IndicatorChange>();
     }
 
@@ -99,6 +102,32 @@ public class PauseMenuManager : MonoBehaviour
                 HandleInput();
             }
         }
+        if (_paused && InputManager.Instance != null && InputManager.Instance.BackWasPressedThisFrame())
+        {
+            if (_controlPannelActive)
+            {
+                ToggleControlPanel();
+            }
+            else if (ResetPanel.activeSelf == true)
+            {
+                EventSystem.current.SetSelectedGameObject(PauseMenuFirstButton); // Selecciona el primer botón del menú de pausa.
+                ResetPanel.SetActive(false);
+            }
+            else
+            {
+                HandleInput();
+            }
+        }
+        else if (_goesToTutorial && InputManager.Instance != null && InputManager.Instance.BackWasPressedThisFrame())
+        {
+            ToggleToTutorial();
+        }
+    }
+
+    IEnumerator IsStarting()
+    {
+        yield return new WaitForSeconds(0.4f);
+        _canPause = true;
     }
 
     #endregion
@@ -127,7 +156,7 @@ public class PauseMenuManager : MonoBehaviour
     {
         string actualSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         SettingsManager.Instance.PlaySFX(ButtonSound); // Reproduce el sonido del botón.
-        _loaderScene.StartCoroutine(DelayOnSceneChange(actualSceneName, true));
+        _loaderScene.WarpScene(actualSceneName);
     }
 
     /// <summary>
@@ -136,8 +165,12 @@ public class PauseMenuManager : MonoBehaviour
     /// <param name="nameScene">Nombre de la escena a la que se cambiará.</param>
     public void ChangeScenesButtons(string nameScene)
     {
-        SettingsManager.Instance.PlaySFX(ButtonSound); // Reproduce el sonido del botón.
-        _loaderScene.StartCoroutine(DelayOnSceneChange(nameScene, true));
+        //SettingsManager.Instance.PlaySFX(ButtonSound); // Reproduce el sonido del botón.
+        if (GameManager.Instance.ReturnCheats())
+        {
+            GameManager.Instance.ChangeCheating();
+        }
+        _loaderScene.WarpScene(nameScene);
     }
 
     /// <summary>
@@ -165,7 +198,7 @@ public class PauseMenuManager : MonoBehaviour
     /// </summary>
     public void HandleInput()
     {
-        if (!_paused)
+        if (!_paused && _canPause)
         {
             // Si el panel de selección de jugador está activo, se desactiva al presionar ESC
             if (selectionPlayerPanel!= null&& selectionPlayerPanel.activeSelf)
@@ -173,7 +206,7 @@ public class PauseMenuManager : MonoBehaviour
                 selectionPlayerPanel.SetActive(false); // Desactivar el panel de selección de jugador
                 InputManager.Instance.EnableActionMap("Player"); // Habilitar el mapa de acciones de jugador
             }
-            else if (!goesToTutorial && tutorialPannelScript!=null && !tutorialPannelScript.ReturnActive()) 
+            else if (!_goesToTutorial && (tutorialPannelScript!=null && !tutorialPannelScript.ReturnActive())) 
             {
                 // Si el panel de selección de jugador no está activo, mostramos el menú de pausa
                 InputManager.Instance.EnableActionMap("UI");
@@ -246,9 +279,9 @@ public class PauseMenuManager : MonoBehaviour
     /// </summary>
     public void ToggleToTutorial()
     {
-        if (!goesToTutorial)
+        if (!_goesToTutorial)
         {
-            goesToTutorial = true;
+            _goesToTutorial = true;
             Time.timeScale = 0f; // Pausa el juego.
             GoToTutorialPanel.SetActive(true); // Activa el panel de tutorial.
             InputManager.Instance.EnableActionMap("UI"); // Habilita las acciones del UI.
@@ -256,7 +289,7 @@ public class PauseMenuManager : MonoBehaviour
         }
         else
         {
-            goesToTutorial = false;
+            _goesToTutorial = false;
             Time.timeScale = 1f; // Reanuda el tiempo del juego.
             InputManager.Instance.EnableActionMap("Player"); // Habilita las acciones del jugador.
             GoToTutorialPanel.SetActive(false); // Activa el panel de tutorial.
@@ -272,6 +305,10 @@ public class PauseMenuManager : MonoBehaviour
         GameManager.Instance.ResetProgress(); // Llama a la función de reinicio del progreso en el GameManager.
     }
 
+    public bool ReturnCanPause()
+    {
+        return _canPause;
+    }
     #endregion
 
     // ---- MÉTODOS PRIVADOS ----
@@ -284,12 +321,12 @@ public class PauseMenuManager : MonoBehaviour
     /// <param name="Unpause">Indica si debe despausar el juego.</param>
     /// <param name="delay">Retraso en segundos antes de cambiar de escena.</param>
     /// <returns>IEnumerator para la Coroutine.</returns>
-    private IEnumerator DelayOnSceneChange(string nameScene, bool Unpause = true, float delay = 0.5f)
-    {
-        yield return new WaitForSecondsRealtime(delay);
-        if (Unpause) { Time.timeScale = 1f; } // Despausa el juego si es necesario.
-        SceneManager.LoadScene(nameScene); // Carga la nueva escena.
-    }
+    //private IEnumerator DelayOnSceneChange(string nameScene, bool Unpause = true, float delay = 0.5f)
+    //{
+    //    yield return new WaitForSecondsRealtime(delay);
+    //    if (Unpause) { Time.timeScale = 1f; } // Despausa el juego si es necesario.
+    //    SceneManager.LoadScene(nameScene); // Carga la nueva escena.
+    //}
 
     #endregion
 
@@ -301,8 +338,8 @@ public class PauseMenuManager : MonoBehaviour
     /// </summary>
     void OnApplicationPause()
     {
-        if (!_paused && InputManager.Instance != null && !goesToTutorial && _levelManager==null ||
-            _levelManager != null && _levelManager.GetCurrentSecondsLeft() > 0 && !_paused && InputManager.Instance != null)
+        if ((!_paused && InputManager.Instance != null && !_goesToTutorial && _levelManager==null ||
+            _levelManager != null && _levelManager.GetCurrentSecondsLeft() > 0 && !_paused && InputManager.Instance != null) &&_canPause)
         {
             HandleInput(); // Maneja la entrada si es necesario.
         }

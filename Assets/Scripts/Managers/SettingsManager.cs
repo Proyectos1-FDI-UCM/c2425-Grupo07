@@ -80,52 +80,62 @@ public class SettingsManager : MonoBehaviour
     /// </summary>
     void Start()
     {
-        _resolutionsList = Screen.resolutions;
-        ResolutionDropdown.ClearOptions();
-        List<string> options = new List<string>();
-
-        int _currentResolutionIndex = 0;
-        for (int i = 0; i < _resolutionsList.Length; i++)
-        {
-            string option = _resolutionsList[i].width + " x " + _resolutionsList[i].height + " " + _resolutionsList[i].refreshRateRatio + "hz";
-            options.Add(option);
-            if (_resolutionsList[i].width == Screen.currentResolution.width && _resolutionsList[i].height == Screen.currentResolution.height)
-            {
-                _currentResolutionIndex = i;
-            }
-        }
-        ResolutionDropdown.AddOptions(options);
-        //ResolutionDropdown.value = _currentResolutionIndex;
-        //ResolutionDropdown.RefreshShownValue();
-
-        //1920 / 3 = 640, 1080 / 3 = 360
-        Application.targetFrameRate = 60;
-
-        //Inicializar con las preferencias
-        MusicSlider.value = PlayerPrefs.GetFloat("musicVolume", -30);
-        SFXSlider.value = PlayerPrefs.GetFloat("effectsVolume", -30);
-        if (PlayerPrefs.GetInt("IsFullScreen", 0) == 0)
-        {
-            ToggleButton.isOn = true;
-        }
-        else
-        {
-            ToggleButton.isOn = false;
-        }
-        ToggleFullScreen();
-        //Debug.Log(_currentResolutionIndex); Resolución anterior
-        _currentResolutionIndex = PlayerPrefs.GetInt("ResolutionIndex", _currentResolutionIndex);
-        SetResolution(_currentResolutionIndex);
-        //Debug.Log(_currentResolutionIndex); Resolución actual
-        ResolutionDropdown.value = _currentResolutionIndex;
-        ResolutionDropdown.RefreshShownValue();
-
         if (Application.isMobilePlatform)
         {
             ScreenUI.SetActive(false);
+            float aspectoElegido = 16f / 9f;
+            double widthResolution = Screen.currentResolution.width * aspectoElegido;
+            _currentResolutionWidth = (int)widthResolution;
+            double heightResolution = Screen.currentResolution.height * aspectoElegido;
+            _currentResolutionHeight = (int)heightResolution;
+            Screen.SetResolution(_currentResolutionWidth, _currentResolutionHeight, FullScreenMode.MaximizedWindow, Screen.currentResolution.refreshRateRatio);
+        }
+        else
+        {
+            _resolutionsList = Screen.resolutions;
+            ResolutionDropdown.ClearOptions();
+            List<string> options = new List<string>();
+
+            int _currentResolutionIndex = 0;
+            for (int i = 0; i < _resolutionsList.Length; i++)
+            {
+                string option = _resolutionsList[i].width + " x " + _resolutionsList[i].height + " " + _resolutionsList[i].refreshRateRatio + "hz";
+                options.Add(option);
+                if (_resolutionsList[i].width == Screen.currentResolution.width && _resolutionsList[i].height == Screen.currentResolution.height)
+                {
+                    _currentResolutionIndex = i;
+                }
+            }
+            ResolutionDropdown.AddOptions(options);
+            //ResolutionDropdown.value = _currentResolutionIndex;
+            //ResolutionDropdown.RefreshShownValue();
+
+            //1920 / 3 = 640, 1080 / 3 = 360
+            Application.targetFrameRate = 60;
+
+            //Inicializar con las preferencias
+            MusicSlider.value = PlayerPrefs.GetFloat("musicVolume", -30);
+            SFXSlider.value = PlayerPrefs.GetFloat("effectsVolume", -30);
+            if (PlayerPrefs.GetInt("IsFullScreen", 0) == 0)
+            {
+                ToggleButton.isOn = true;
+            }
+            else
+            {
+                ToggleButton.isOn = false;
+            }
+            ToggleFullScreen();
+            //Debug.Log(_currentResolutionIndex); Resolución anterior
+            _currentResolutionIndex = PlayerPrefs.GetInt("ResolutionIndex", _currentResolutionIndex);
+            if (_currentResolutionIndex < _resolutionsList.Length)
+            {
+                SetResolution(_currentResolutionIndex);
+            }
+            //Debug.Log(_currentResolutionIndex); Resolución actual
+            ResolutionDropdown.value = _currentResolutionIndex;
+            ResolutionDropdown.RefreshShownValue();
         }
     }
-
 
     /// <summary>
     /// Propiedad para acceder a la única instancia de la clase.

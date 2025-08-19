@@ -41,7 +41,6 @@ public class Level : MonoBehaviour
 
     [SerializeField] Sprite _unlocked; //Sprite del nivel infinito desbloqueado
 
-
     #endregion
 
     // ---- ATRIBUTOS PRIVADOS ----
@@ -57,7 +56,9 @@ public class Level : MonoBehaviour
     private PlayerLevel _player; //script del PlayerLevel
     string _rankLetter; //letra que se ha sacado el jugador, en un inicio es un F
     private Level _thisLevel; //Obtención de la información de este nivel
-    [SerializeField] private ChangePreview _changePreview; //referencia a ChangePreview
+    private ChangePreview _changePreview; //referencia a ChangePreview
+
+    private GameObject _androidControl;
 
     #endregion
 
@@ -76,7 +77,7 @@ public class Level : MonoBehaviour
     /// </summary>
     void Start()
     {
-        if(_gameManager == null)
+        if(_gameManager == null && GameManager.HasInstance())
         {
             _gameManager = GameManager.Instance;
         }
@@ -125,13 +126,16 @@ public class Level : MonoBehaviour
                 Money.text = BestTimeInSeconds; // Si no hay tiempo, se pone "No record yet"
             }
 
-            if (_gameManager.GetLevelRank(0) != "F")
+            if (_gameManager != null && _gameManager.GetLevelRank(0) != "F")
             {
                 GetComponent<SpriteRenderer>().sprite = _unlocked;
             }
         }
-  
-        
+
+        if (/*Application.isMobilePlatform &&*/ FindAnyObjectByType<PhoneCheck>() != null)
+        {
+            _androidControl = FindAnyObjectByType<PhoneCheck>().gameObject;
+        }
     }
 
 
@@ -180,6 +184,10 @@ public class Level : MonoBehaviour
     /// </summary>
     public void OnEnterLevel()
     {
+        if (_androidControl != null)
+        {
+            _androidControl.SetActive(false);
+        }
         SelectionPlayer.gameObject.SetActive(true);
         _changePreview.SetImagePreview(_thisLevel);
         InputManager.Instance.EnableActionMap("UI");
@@ -190,6 +198,17 @@ public class Level : MonoBehaviour
 
         Time.timeScale = 0f;
         _gameManager.SetLevelData(_thisLevel);
+    }
+
+    public void OnExitLevel()
+    {
+        if (_androidControl != null)
+        {
+            _androidControl.SetActive(true);
+        }
+        InputManager.Instance.EnableActionMap("Player");
+        Time.timeScale = 1f; // Reanuda el tiempo si es necesario
+        SelectionPlayer.gameObject.SetActive(false);
     }
 
     /// <summary>

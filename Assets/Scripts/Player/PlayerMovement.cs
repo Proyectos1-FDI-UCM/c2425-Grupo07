@@ -87,7 +87,7 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         OnMove();
-       _playerAnimation.Animate();
+        _playerAnimation.Animate();
     }
     #endregion
 
@@ -111,7 +111,7 @@ public class PlayerMovement : MonoBehaviour
         {
             _rigidBody.velocity = _translateMovement;
         }
-        else 
+        else
         {
             _rigidBody.velocity = _translateMovement + _playerDash.GetDashVelocity();
         }
@@ -125,4 +125,4 @@ public class PlayerMovement : MonoBehaviour
     #endregion
 
 } // class PlayerMovement 
-// namespace
+  // namespace

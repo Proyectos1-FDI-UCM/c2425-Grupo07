@@ -6,6 +6,7 @@
 //---------------------------------------------------------
 
 using UnityEngine;
+using UnityEngine.EventSystems;
 // Añadir aquí el resto de directivas using
 using UnityEngine.UI;
 
@@ -13,7 +14,7 @@ using UnityEngine.UI;
 /// Antes de cada class, descripción de qué es y para qué sirve,
 /// usando todas las líneas que sean necesarias.
 /// </summary>
-public class ChangePreview : MonoBehaviour
+public class ChangePreview : MonoBehaviour, ISelectHandler, IPointerEnterHandler
 {
     // ---- ATRIBUTOS DEL INSPECTOR ----
     #region Atributos del Inspector (serialized fields)
@@ -34,7 +35,7 @@ public class ChangePreview : MonoBehaviour
     // primera palabra en minúsculas y el resto con la 
     // primera letra en mayúsculas)
     // Ejemplo: _maxHealthPoints
-    [SerializeField] private string[] _allLevelNames; //array con los nombres de los niveles
+    [SerializeField] private int[] _allLevels; //array con los nombres de los niveles
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -48,9 +49,12 @@ public class ChangePreview : MonoBehaviour
     /// Start is called on the frame when a script is enabled just before 
     /// any of the Update methods are called the first time.
     /// </summary>
-    void Start()
+    void Awake()
     {
-        SearchNames();
+        if (GameManager.HasInstance() && _allLevels.Length > 0)
+        {
+            SearchNames();
+        }        
     }
     #endregion
 
@@ -65,14 +69,19 @@ public class ChangePreview : MonoBehaviour
     /// <summary>
     /// Obtiene todos los niveles y se guarda su string en una array
     /// </summary>
-    public void SearchNames()
+    void SearchNames()
     {
-        Level[] allLevels = FindObjectsOfType<Level>();
-        _allLevelNames = new string[allLevels.Length];
-
-        for (int i = 0; i < allLevels.Length; i++)
+        Level[] sceneLevels = new Level[0];
+        if (GameManager.Instance != null)
         {
-            _allLevelNames[i] = allLevels[i].GetLevelName();
+             sceneLevels = GameManager.Instance.GetLevels();
+        }
+
+        _allLevels = new int[sceneLevels.Length];
+
+        for (int i = 0; i < sceneLevels.Length; i++)
+        {
+            _allLevels[i] = sceneLevels[i].GetLevelNum();
         }
     }
 
@@ -83,12 +92,34 @@ public class ChangePreview : MonoBehaviour
     public void SetImagePreview(Level level)
     {
         int i = 0;
-        while (_allLevelNames[i] != level.GetLevelName() && i < _allLevelNames.Length)
+        while (i < _allLevels.Length && _allLevels[i] != level.GetLevelNum())
         {
             i++;
         }
 
         Preview.sprite = ImagePreview[i];
+    }
+    /// <summary>
+    /// Hecho Por Guillermo
+    /// Cuando se seleccione el objeto que contiene este script la imagen cambiará a la primera que esté asignada en ImagePreview
+    /// </summary>
+    public void OnSelect(BaseEventData eventData)
+    {
+        if (ImagePreview.Length > 0)
+        {
+            Preview.sprite = ImagePreview[0];
+        }
+    }
+    /// <summary>
+    /// Hecho por Guillermo
+    /// Cuando se le pase el ratón encima del objeto que contiene este script la imagen cambiará a la primera que esté asignada en ImagePreview
+    /// </summary>
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (ImagePreview.Length > 0)
+        {
+            Preview.sprite = ImagePreview[0];
+        }
     }
     #endregion
 
@@ -98,7 +129,6 @@ public class ChangePreview : MonoBehaviour
     // El convenio de nombres de Unity recomienda que estos métodos
     // se nombren en formato PascalCase (palabras con primera letra
     // mayúscula, incluida la primera letra)
-
     #endregion
 
 } // class ChangePreview 

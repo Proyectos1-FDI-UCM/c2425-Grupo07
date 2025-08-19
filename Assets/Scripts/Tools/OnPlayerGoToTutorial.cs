@@ -85,6 +85,7 @@ public class OpenGoToTutorial : MonoBehaviour
         {
             _pauseMenu.ToggleToTutorial();
             _openPanel = false;
+
         }
     }
     /// <summary>

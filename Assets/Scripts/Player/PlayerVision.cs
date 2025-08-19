@@ -72,7 +72,7 @@ public class PlayerVision : MonoBehaviour
 
     private AudioSource _playerAudioSource; // COmponente de audio del jugador.
 
-                        
+    //private InputManager _inputManager;                        
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -101,7 +101,6 @@ public class PlayerVision : MonoBehaviour
         {
             Debug.Log("No hay recibidor en escena");
         }
-        
     }
     /// <summary>
     /// Update is called every frame, if the MonoBehaviour is enabled.
@@ -110,7 +109,7 @@ public class PlayerVision : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (InputManager.Instance.PickDropWasPressedThisFrame())
+        if (InputManager.HasInstance() && InputManager.Instance.PickDropWasPressedThisFrame())
         {
             PickDrop();
         }
@@ -219,7 +218,7 @@ public class PlayerVision : MonoBehaviour
     // Devuelve actualMesa
     public GameObject GetActualMesa()
     {
-        if (!InputManager.Instance.InteractIsPressed())
+        if (InputManager.HasInstance() && !InputManager.Instance.InteractIsPressed())
         {
             ChangeVelocity(); // Cuando un jugador mira la herramienta cambia la velocidad de esta
         }

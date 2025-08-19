@@ -37,6 +37,7 @@ public class PlayerAnvil : MonoBehaviour
 
     private PlayerVision _playerVision;  // sirve para llamar luego al script de PlayerVision
 
+    //private InputManager _inputManager;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -65,7 +66,7 @@ public class PlayerAnvil : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (InputManager.Instance.InteractWasPressedThisFrame() && _playerVision.GetActualMesa() != null
+        if (InputManager.HasInstance() && InputManager.Instance.InteractWasPressedThisFrame() && _playerVision.GetActualMesa() != null
             && _playerVision.GetActualMesa().GetComponent<AnvilScript>() != null)
         {
             OnClickPerformed();

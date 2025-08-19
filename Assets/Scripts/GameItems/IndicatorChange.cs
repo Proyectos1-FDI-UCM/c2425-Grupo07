@@ -33,7 +33,7 @@ public class IndicatorChange : MonoBehaviour
     [SerializeField] private GameObject PassButton; //Botton para avanzar del tutorial
     [SerializeField] private GameObject TutorialObject; //Game object del que tendrá los cambios de las´páginas
     [SerializeField] private Button TutorialButton; //Botón del turorial para activar la pestaña
-    
+    [SerializeField] private bool First;// si es la primera vez en jugar  (primero falso y después true)
 
     #endregion
 
@@ -48,7 +48,6 @@ public class IndicatorChange : MonoBehaviour
 
     private int _num = 0; //Contador del número de página en el que está el jugador
     private Image _page;//Imagen del Game Object a cambiar
-    private bool _first;// si es la primera vez en jugar  (primero falso y después true)
     private bool _active;//Si está activo o no las indicaciones
     private GameManager _gameManager; //Instancia del Game Manager
     private PauseMenuManager _pauseMenu;
@@ -83,7 +82,7 @@ public class IndicatorChange : MonoBehaviour
 
     private void Update()
     {
-        if (_first && !_active)
+        if (First && !_active)
         {
             TutorialButton.image.enabled = true;
         }
@@ -105,7 +104,7 @@ public class IndicatorChange : MonoBehaviour
     /// </summary>
     public void Pass() 
     {
-        if (!_first && _num < Page.Length - 1)
+        if (!First && _num < Page.Length - 1)
         {
             _num++;
             ChangePage();
@@ -145,13 +144,13 @@ public class IndicatorChange : MonoBehaviour
     /// </summary>
     public void On() 
     {
-        if (!_first)
+        if (!First)
         {
             Time.timeScale = 0f;
             TutorialObject.gameObject.SetActive(true);
             Tutorial.gameObject.SetActive(true);
             _active = true;
-            _first = true;
+            First = true;
             EventSystem.current.SetSelectedGameObject(Skip);
             PlayerPrefs.SetInt("IsFirstTime", 0); // Era imposible de cerrar el panel del inicio por esto, no se estaba almacenando esta variable y el update de GameManager estaba llamando a este método cada
         }
@@ -160,7 +159,7 @@ public class IndicatorChange : MonoBehaviour
             TutorialObject.gameObject.SetActive(true);
             Tutorial.gameObject.SetActive(true);
             _active = true;
-            _first = true;
+            First = true;
             
             EventSystem.current.SetSelectedGameObject(Skip);
         }
@@ -172,9 +171,9 @@ public class IndicatorChange : MonoBehaviour
     /// </summary>
     public void Off() 
     {
-        if (!_first)
+        if (!First)
         {
-            _first = true;
+            First = true;
             _active = false;
             TutorialObject.gameObject.SetActive(false);
             Tutorial.gameObject.SetActive(false);
@@ -199,7 +198,7 @@ public class IndicatorChange : MonoBehaviour
     //Obtiene la booleana First del game manager
     public void SetFirst(bool game) 
     {
-        _first = game;
+        First = game;
     }
 
     public bool ReturnActive() { return _active; } 

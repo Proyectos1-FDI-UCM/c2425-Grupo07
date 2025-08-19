@@ -35,6 +35,7 @@ public class NextScene : MonoBehaviour
     [SerializeField] string NextTutorialText; // String mostrado en la sala
     [SerializeField] float MoveDistance; // Distancia que se moverá el escenario en el eje x
     [SerializeField] Vector2 NextPosition; // Posición que se moverá el jugador
+    [SerializeField] SceneLoader SceneLoader;
 
     #endregion
 
@@ -73,7 +74,14 @@ public class NextScene : MonoBehaviour
     /// </summary>
     public void DoneTutorial()
     {
-        SceneManager.LoadScene("MenuLevelSelection");
+        if (SceneLoader != null)
+        {
+            SceneLoader.WarpScene("MenuLevelSelection");
+        }
+        else
+        {
+            Debug.Log("No hay SceneLoader Asignado");
+        }
         GameManager.Instance.PlayerDidTutorial();
     }
     #endregion

@@ -59,13 +59,14 @@ public class InputManager : MonoBehaviour
     /// la carpeta Settings
     /// </summary>
     private InputActionSettings _theController;
-    
+
     /// <summary>
     /// Acción para Dash, Interactuarm Recoger/Dejar, entrar a un nivel y abrir el menú de pasa 
     /// y el modo desarrollador (velocidad X2). 
     /// Si hubieran más botones tendremos que crear más
     /// </summary>
-    private InputAction _dash, _interact, _pickOrDrop, _enterLevel, _togglePauseMenu, _devMode;
+    private InputAction _dash, _interact, _pickOrDrop, _enterLevel, _togglePauseMenu, _devMode,
+            _back;
 
 
     #endregion
@@ -237,18 +238,29 @@ public class InputManager : MonoBehaviour
     {
         Debug.Log("Cambiando Action Map a: " + TypeActionMap);
 
-    if (TypeActionMap == "Player")
-    {
-        _theController.Player.Enable();
-        _theController.UI.Disable();
-        _togglePauseMenu = _theController.Player.OpenPauseMenu;
+        if (TypeActionMap == "Player")
+        {
+            _theController.Player.Enable();
+            _theController.UI.Disable();
+            _togglePauseMenu = _theController.Player.OpenPauseMenu;
+        }
+        else
+        {
+            _theController.Player.Disable();
+            _theController.UI.Enable();
+            _togglePauseMenu = _theController.UI.ClosePauseMenu;
+        }
     }
-    else
+
+    /// <summary>
+    /// Método para saber si el botón de entrar a un nivel (Enter) se ha pulsado en este frame
+    /// <returns>Devuelve true, si el botón ha sido pulsado en este frame
+    /// y false, en otro caso
+    /// </returns>
+    /// </summary>
+    public bool BackWasPressedThisFrame()
     {
-        _theController.Player.Disable();
-        _theController.UI.Enable();
-        _togglePauseMenu = _theController.UI.ClosePauseMenu;
-    }
+        return _back.WasPressedThisFrame();
     }
     #endregion
 
@@ -296,6 +308,11 @@ public class InputManager : MonoBehaviour
         // El estado lo consultaremos a través de los métodos públicos que 
         // tenemos (DevModeIsPressed)
         _devMode = _theController.Player.DevMode;
+
+        // Para el Cancel nos permitirá volver al menú anterior más fácilmente.
+        // El estado lo consultaremos a través de los métodos públicos que 
+        // tenemos (BackWasPressedThisFrame)
+        _back = _theController.UI.Cancel;
     }
 
     /// <summary>
@@ -305,7 +322,7 @@ public class InputManager : MonoBehaviour
     /// <param name="context">Información sobre el evento de movimiento</param>
     private void OnMove(InputAction.CallbackContext context)
     {
-        MovementVector = context.ReadValue<Vector2>();
+        MovementVector = context.ReadValue<Vector2>().normalized;
         if (MovementVector != Vector2.zero)
         {
             LastMovementVector = MovementVector;
@@ -314,4 +331,4 @@ public class InputManager : MonoBehaviour
 
     #endregion
 } // class InputManager 
-// namespace
+  // namespace

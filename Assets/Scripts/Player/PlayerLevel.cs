@@ -42,7 +42,8 @@ public class PlayerLevel : MonoBehaviour
     private GameManager _gameManager; //instancia del game manager
     private GameObject _player; //prefab del jugador
 
-    
+    private GameObject _androidControl;
+    private InputManager _inputManager;
 
     #endregion
 
@@ -59,8 +60,11 @@ public class PlayerLevel : MonoBehaviour
         {
             _gameManager = GameManager.Instance;
         }
-        
-        
+        if (FindAnyObjectByType<PhoneCheck>() != null)
+        {
+            _androidControl = FindAnyObjectByType<PhoneCheck>().gameObject;
+        }
+        _inputManager = InputManager.Instance;//GetComponent<InputManager>();
     }
 
     /// <summary>
@@ -70,7 +74,7 @@ public class PlayerLevel : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (_level != null && InputManager.Instance.EnterWasPressedThisFrame() && (!_level.ReturnInfinite() || (_level.ReturnInfinite() && _gameManager.GetLevelRank(0) != "F")))
+        if (_level != null && _inputManager!=null&& _inputManager.EnterWasPressedThisFrame() && (!_level.ReturnInfinite() || (_level.ReturnInfinite() && _gameManager.GetLevelRank(0) != "F")))
         {
             OnEnterLevel();
         }
@@ -100,6 +104,11 @@ public class PlayerLevel : MonoBehaviour
         {
             _level.OnEnterLevel();
             Debug.Log("Elección del jugador abierto");
+
+            if (_androidControl != null)
+            {
+                _androidControl.SetActive(false);
+            }
         }
     }
 

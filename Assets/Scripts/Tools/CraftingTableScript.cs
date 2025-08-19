@@ -74,7 +74,7 @@ public class CraftingTableScript : MonoBehaviour
     public bool AddMaterial(MaterialType material)
     {
         bool agregado = false;
-        if (_scriptObject.GetComponent<Objects>() != null)
+        if (_scriptObject.GetComponent<Objects>() != null && material != MaterialType.Otro)
         {
             if (_scriptObject.GetCanBeSent()) // Si el objeto puede ser enviado
             {

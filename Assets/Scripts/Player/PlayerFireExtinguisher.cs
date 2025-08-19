@@ -29,6 +29,7 @@ public class PlayerFireExtinguisher : MonoBehaviour
     private PlayerMovement _playerMovement; // Referencia al script de movimiento del jugador
     private OvenScript _actualOven; // Hecho por Guillermo, Referencia el script del horno
 
+    //private InputManager _inputManager;
     #endregion
 
     // ---- MÉTODOS DE MONOBEHAVIOUR ----
@@ -57,11 +58,11 @@ public class PlayerFireExtinguisher : MonoBehaviour
     /// </summary>
     void Update()
     {
-        if (InputManager.Instance.InteractIsPressed())
+        if (InputManager.HasInstance() && InputManager.Instance.InteractIsPressed())
         {
             OnExtinguisherUsed();
         }
-        else if (InputManager.Instance.InteractWasReleasedThisFrame())
+        else if (InputManager.HasInstance()&& InputManager.Instance.InteractWasReleasedThisFrame())
         {
             OnExtinguisherStopped();
         }
